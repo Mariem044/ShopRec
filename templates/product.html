@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <section class="product-detail">
+        <div class="product-main">
+            <div class="product-image">
+                <img src="{{ url_for('static', filename='images/products/' + product['id']|string + '.jpg') }}" 
+                     alt="{{ product['nom'] }}" onerror="this.src='{{ url_for('static', filename='images/placeholder.jpg') }}'">
+            </div>
+            <div class="product-info">
+                <h1>{{ product['nom'] }}</h1>
+                <p class="description">{{ product['description'] }}</p>
+                {% if 'user_id' in session %}
+                <div class="rating-form">
+                    <h3>Rate this product:</h3>
+                    <form action="{{ url_for('rate_product') }}" method="post">
+                        <input type="hidden" name="product_id" value="{{ product['id'] }}">
+                        <div class="star-rating">
+                            {% for i in range(5, 0, -1) %}
+                                <input type="radio" id="star{{ i }}" name="rating" value="{{ i }}">
+                                <label for="star{{ i }}"><i class="fas fa-star"></i></label>
+                            {% endfor %}
+                        </div>
+                        <button type="submit" class="btn">Submit Rating</button>
+                    </form>
+                </div>
+                {% else %}
+                    <p><a href="{{ url_for('login') }}">Login</a> to rate this product</p>
+                {% endif %}
+            </div>
+        </div>
+
+        {% if content_recs %}
+        <section class="recommendations">
+            <h2>Similar Products</h2>
+            <div class="product-grid">
+                {% for rec in content_recs %}
+                    <div class="product-card">
+                        <a href="{{ url_for('product_detail', product_id=rec['id']) }}">
+                            <div class="product-image">
+                                <img src="{{ url_for('static', filename='images/products/' + rec['id']|string + '.jpg') }}" 
+                                     alt="{{ rec['name'] }}" onerror="this.src='{{ url_for('static', filename='images/placeholder.jpg') }}'">
+                                <div class="similarity-score">{{ "%.0f"|format(rec['score'] * 100) }}% match</div>
+                            </div>
+                            <h3>{{ rec['name'] }}</h3>
+                        </a>
+                    </div>
+                {% endfor %}
+            </div>
+        </section>
+        {% endif %}
+
+        {% if collab_recs and 'user_id' in session %}
+        <section class="recommendations">
+            <h2>Recommended For You</h2>
+            <div class="product-grid">
+                {% for rec in collab_recs %}
+                    <div class="product-card">
+                        <a href="{{ url_for('product_detail', product_id=rec['id']) }}">
+                            <div class="product-image">
+                                <img src="{{ url_for('static', filename='images/products/' + rec['id']|string + '.jpg') }}" 
+                                     alt="{{ rec['name'] }}" onerror="this.src='{{ url_for('static', filename='images/placeholder.jpg') }}'">
+                                <div class="similarity-score">{{ "%.1f"|format(rec['score'] * 5) }}/5 predicted</div>
+                            </div>
+                            <h3>{{ rec['name'] }}</h3>
+                        </a>
+                    </div>
+                {% endfor %}
+            </div>
+        </section>
+        {% endif %}
+    </section>
+{% endblock %}

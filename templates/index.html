@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <section class="hero">
+        <h2>Discover Products You'll Love</h2>
+        <p>Our intelligent recommendation system helps you find perfect items based on your preferences.</p>
+    </section>
+    <section class="suggested-products">
+        <h2>Suggested For You</h2>
+        <p>Top-rated products based on customer reviews</p>
+        <div class="product-grid">
+            {% for product in suggested_products %}
+                <div class="product-card">
+                    <a href="{{ url_for('product_detail', product_id=product['id']) }}">
+                        <div class="product-image">
+                            <img src="{{ url_for('static', filename='images/products/' + product['id']|string + '.jpg') }}" 
+                                 alt="{{ product['nom'] }}" onerror="this.src='{{ url_for('static', filename='images/placeholder.jpg') }}'">
+                            <div class="rating-badge">
+                                {{ "%.1f"|format(product['avg_rating']) }} ★
+                            </div>
+                        </div>
+                        <h3>{{ product['nom'] }}</h3>
+                    </a>
+                </div>
+            {% endfor %}
+        </div>
+    </section>
+    <section class="featured-products">
+        <h2>Featured Products</h2>
+        <div class="product-grid">
+            {% for product in products %}
+                <div class="product-card">
+                    <a href="{{ url_for('product_detail', product_id=product['id']) }}">
+                        <div class="product-image">
+                            <img src="{{ url_for('static', filename='images/products/' + product['id']|string + '.jpg') }}" 
+                                 alt="{{ product['nom'] }}" onerror="this.src='{{ url_for('static', filename='images/placeholder.jpg') }}'">
+                        </div>
+                        <h3>{{ product['nom'] }}</h3>
+                    </a>
+                </div>
+            {% endfor %}
+        </div>
+    </section>
+{% endblock %}
